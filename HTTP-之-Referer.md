@@ -21,4 +21,18 @@ gsid是一些网站移动版的认证方式，移动互联网之前较老的手�
 
 相信看到这里你已经能猜到这个漏洞的基本原理了，gsid这个非常重要的参数竟然就在URL里，只要攻击者在微博上给你发一个链接（指向攻击者的服务器），你通过手机点击进入之后，手机当前页面的URL就通过Referer主动送到了攻击者的服务器上，攻击者自然就可以轻松拿到你的gsid进而控制你的账号。
 
-当然防范这种攻击的方法很多，了解更多请戳 新浪微博gsid劫持
+当然防范这种攻击的方法很多，了解更多请戳 新浪微博gsid劫持。
+
+## 反盗链
+反盗链的方法这里就不多说了，网上一搜一箩筐，不同平台有不同的实现方法。
+
+加入反盗链机制后，从其他非服务提供者指定的来源的HTTP请求就得不到正常结果了，比如百度的反盗链机制~
+那么问题来了——Referer是怎么去除的呢？
+
+这里我用到了 referrer-killer ，里面还有一个Demo，具体用法可以查看本篇博客的网页源码，或者那个Demo的网页源码。
+
+粗看referrer-killer的原理并不复杂，动态生成了一个iframe，并在这个iframe里面加入img标签来进行显示。
+
+等等，如果仅仅是这样的话Referer依然会存在，要么是iframe父页面的地址，要么是iframe属性中src的地址，详情请戳 What is the HTTP Referer if the link is clicked in an <iframe>? ，里面有详细解释。
+
+再仔细看代码，发现iframe中src的值为 javascript:"<!doctype html>......" ，原来是把iframe中的HTML代码全部放到了src中，使用这种方法就可以去掉Referer。其实乌云早有大神给出了方法，只不过没有工具化罢了，详情请戳 json hijack如何丢掉referer ，注意看 @Sogili 和 @gainover 同学的回复。
